@@ -177,7 +177,7 @@ if (root && stage) {
   let roundTimer = 0;
   let secondsLeft = ROUND_SECONDS;
 
-  const bounds = () => stage.getBoundingClientRect();
+  const bounds = () => canvas.getBoundingClientRect();
 
   const resize = () => {
     finishCleanup?.();
@@ -378,11 +378,8 @@ if (root && stage) {
     const r = nozzle.radius;
     ctx.save();
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    // Core dab, with slight position/alpha jitter so overlaps don't band.
-    const jx = x + (Math.random() - 0.5) * r * 0.2;
-    const jy = y + (Math.random() - 0.5) * r * 0.2;
     ctx.globalAlpha = clamp(nozzle.flow * alphaScale * (0.85 + Math.random() * 0.3), 0.02, 1);
-    ctx.drawImage(stampFor(), jx - r, jy - r, r * 2, r * 2);
+    ctx.drawImage(stampFor(), x - r, y - r, r * 2, r * 2);
     // Grain lives in the outer fringe only, plus the odd overspray fleck.
     ctx.fillStyle = color;
     for (let i = 0; i < nozzle.fringe; i += 1) {
@@ -485,9 +482,11 @@ if (root && stage) {
     pointerX = clientX - box.left;
     pointerY = clientY - box.top;
   };
-  const placeCursor = () => {
-    cursorCan.style.transform = `translate(${pointerX}px, ${pointerY}px) rotate(${spraying ? -18 : -8}deg)`;
+  const placeCursor = (event: PointerEvent) => {
+    cursorCan.classList.toggle('is-tracking', event.pointerType === 'mouse' || event.pointerType === 'pen');
+    cursorCan.style.transform = `translate(${pointerX}px, ${pointerY}px)`;
   };
+  const hideCursor = () => cursorCan.classList.remove('is-tracking');
 
   const startSpray = () => {
     if (spraying || clearing) return;
@@ -554,6 +553,7 @@ if (root && stage) {
     setTag('off');
     root.classList.remove('is-armed');
     stage.classList.remove('is-spray-armed');
+    hideCursor();
     footerInner?.removeAttribute('inert');
     armButton.classList.remove('is-shaking');
     armButton.focus();
@@ -575,7 +575,7 @@ if (root && stage) {
       /* capture is a nicety; keep spraying without it */
     }
     setPointer(event.clientX, event.clientY);
-    placeCursor();
+    placeCursor(event);
     startSpray();
   });
   canvas.addEventListener('pointermove', (event) => {
@@ -589,8 +589,14 @@ if (root && stage) {
         moved = true;
       }
     }
-    placeCursor();
+    placeCursor(event);
   });
+  canvas.addEventListener('pointerenter', (event) => {
+    if (!armed || clearing) return;
+    setPointer(event.clientX, event.clientY);
+    placeCursor(event);
+  });
+  canvas.addEventListener('pointerleave', hideCursor);
   canvas.addEventListener('pointerup', stopSpray);
   canvas.addEventListener('pointercancel', stopSpray);
   canvas.addEventListener('lostpointercapture', stopSpray);
@@ -601,6 +607,8 @@ if (root && stage) {
       color = button.dataset.sprayColor ?? color;
       canButtons.forEach((b) => b.classList.toggle('is-selected', b === button));
       cursorImg.src = button.querySelector('img')?.src ?? cursorImg.src;
+      cursorCan.style.setProperty('--tip-x', button.dataset.sprayTipX ?? '');
+      cursorCan.style.setProperty('--tip-y', button.dataset.sprayTipY ?? '');
       audio.rattle();
       if (navigator.vibrate) navigator.vibrate([15, 25, 15]);
     });
@@ -725,5 +733,5 @@ if (root && stage) {
 
   resize();
   restore();
-  new ResizeObserver(resize).observe(stage);
+  new ResizeObserver(resize).observe(canvas);
 }

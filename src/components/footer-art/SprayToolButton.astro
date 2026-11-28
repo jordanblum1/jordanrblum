@@ -1,0 +1,176 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+interface Props extends HTMLAttributes<'button'> {
+  'aria-label': string;
+}
+
+const { class: className, ...attributes } = Astro.props;
+---
+
+<button {...attributes} type="button" class:list={['spray-icon', className]}>
+  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    <g filter="url(#spray-rough)">
+      <slot name="backdrop" />
+    </g>
+    <g class="glyph" filter="url(#spray-soft)" transform="translate(3.36 3.36) scale(0.72)">
+      <slot />
+    </g>
+  </svg>
+</button>
+
+<style>
+  .spray-icon {
+    position: relative;
+    width: 2.9rem;
+    aspect-ratio: 1;
+    padding: 0;
+    border: none;
+    background: none;
+    color: var(--ink);
+    cursor: pointer;
+    filter: drop-shadow(0 3px 4px rgb(43 37 33 / 0.26));
+  }
+
+  .spray-icon svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .spray-icon :global(.dab) {
+    fill: var(--paper-raised);
+  }
+
+  .spray-icon :global(.speck) {
+    fill: var(--paper-raised);
+    opacity: 0.55;
+  }
+
+  .spray-icon :global(.mark) {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 1;
+  }
+
+  .spray-icon :global(.needle-line) {
+    stroke-width: 1.4;
+  }
+
+  .spray-icon :global(.dot) {
+    fill: currentColor;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  /* Selected nozzle cap flips terracotta with a paper stencil. */
+  .spray-icon.is-selected {
+    color: var(--paper-raised);
+  }
+
+  .spray-icon.is-selected :global(.dab),
+  .spray-icon.is-selected :global(.speck) {
+    fill: var(--accent);
+  }
+
+  /* Sound toggle: overspray-dot waves when on, a slash when muted. */
+  .spray-icon :global(.snd-wave) {
+    display: none;
+  }
+
+  .spray-icon.is-on :global(.snd-wave) {
+    display: block;
+  }
+
+  .spray-icon.is-on :global(.snd-slash) {
+    display: none;
+  }
+
+  .spray-icon.is-on {
+    color: var(--accent);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .spray-icon {
+      transition: translate var(--duration-default) var(--ease-bounce);
+    }
+
+    /* Redraw the stencil one stroke at a time. The nozzle fan follows the cap. */
+    .spray-icon:where(:focus-visible, :global(html.pointer-moved) :hover) {
+      translate: 0 -3px;
+    }
+
+    .spray-icon:where(:focus-visible, :global(html.pointer-moved) :hover) .glyph :global(.mark) {
+      animation: spray-draw 260ms ease-in-out backwards;
+    }
+
+    .spray-icon:where(:focus-visible, :global(html.pointer-moved) :hover) .glyph :global(.mark):nth-of-type(2) {
+      animation-delay: 260ms;
+    }
+
+    .spray-icon:where(:focus-visible, :global(html.pointer-moved) :hover) .glyph :global(.mark):nth-of-type(3) {
+      animation-delay: 520ms;
+    }
+
+    .spray-icon:where(:focus-visible, :global(html.pointer-moved) :hover) .glyph :global(.dot) {
+      animation: spray-dot-pop 260ms var(--ease-bounce) backwards;
+    }
+
+    .spray-icon:where(:focus-visible, :global(html.pointer-moved) :hover) .glyph :global(.dot):nth-of-type(1) { animation-delay: 560ms; }
+    .spray-icon:where(:focus-visible, :global(html.pointer-moved) :hover) .glyph :global(.dot):nth-of-type(2) { animation-delay: 640ms; }
+    .spray-icon:where(:focus-visible, :global(html.pointer-moved) :hover) .glyph :global(.dot):nth-of-type(3) { animation-delay: 720ms; }
+    .spray-icon:where(:focus-visible, :global(html.pointer-moved) :hover) .glyph :global(.dot):nth-of-type(4) { animation-delay: 800ms; }
+
+    .spray-icon :global(.drip) {
+      transform-box: fill-box;
+      transform-origin: center top;
+      transition: scale 380ms var(--ease-bounce);
+    }
+
+    .spray-icon:where(:focus-visible, :global(html.pointer-moved) :hover) :global(.drip) {
+      scale: 1 1.45;
+    }
+
+    .spray-icon :global(.fan) {
+      transform-box: fill-box;
+      transform-origin: 100% 50%;
+    }
+
+    .spray-icon:where(:focus-visible, :global(html.pointer-moved) :hover) :global(.fan) {
+      animation: spray-fan-out 380ms ease-out 540ms backwards;
+    }
+
+    .spray-icon:active {
+      translate: 0 1px;
+      scale: 0.94;
+    }
+  }
+
+  @keyframes spray-draw {
+    from { stroke-dashoffset: 1; }
+  }
+
+  @keyframes spray-dot-pop {
+    from {
+      scale: 0;
+      opacity: 0;
+    }
+  }
+
+  @keyframes spray-fan-out {
+    from {
+      scale: 0.15 1;
+      opacity: 0;
+    }
+  }
+
+  @media (max-width: 40rem) {
+    .spray-icon {
+      width: 2.75rem;
+    }
+  }
+
+</style>

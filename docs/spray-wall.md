@@ -35,12 +35,23 @@ Clear waits for decoding and clears safely if loading fails. Escape can finish
 while decoding is pending without letting that old load affect a later Clear.
 Visitor artwork never goes to the generator or server.
 
-The labeled Clear control has its own hover/press roller motion, then lifts the
-roller when clicked. `clear-roller.webp` was extracted from the matching
-transparent sheet (job `bffc9993-22ea-4889-8894-8e9f1649a7f6`, 1.5 quoted
-credits; source rectangle x712/y190/w257/h340). The original reference sheet is
-retained with the task media in the private agent workspace. No visitor-specific
-video is generated or uploaded.
+## Interaction contract
+
+- Build spray-toolbar actions and nozzle selectors with
+  [SprayToolButton](../src/components/footer-art/SprayToolButton.astro). Each
+  control supplies an accessible name and SVG artwork. The component owns the
+  hit target, sticker treatment, hover, keyboard focus, press and reduced motion.
+- Use the paint canvas as the coordinate origin for the pointer, aim dot and
+  brush. Keep the can sprite's pivot on its calibrated tip when it tilts or
+  changes color. When replacing a can image, measure its tip on the new artwork.
+- Verify Clear alongside its neighbors on desktop and compact screens. Check a
+  needle-cap dab under the aim dot on pointer-down and confirm touch uses the
+  contact point.
+
+Clear's roller paths come from Higgsfield GPT Image 2.6 SVG job
+`df578c94-1697-4fbc-931c-7260eb3bfe37` (0.75 credits quoted). The returned SVG
+contained two static paths on a 24-unit grid. The toolbar animates those paths
+with its shared stencil-draw CSS.
 
 Focused regression: `pnpm exec playwright test tests/e2e/spray-wall.spec.ts`.
 Existing footer/control regression: `tests/e2e/eggs.spec.ts`. Check desktop and
