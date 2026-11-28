@@ -141,6 +141,15 @@ test('touch spraying on a phone shows the stencil', async ({ browser }) => {
   for (const point of points) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [point] });
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   await expect(wall(page)).toHaveAttribute('data-tag', 'ready');
+  await expect(page.locator('.spray-cursor-dot')).toBeHidden();
+  const firstDab = await page.locator(canvas).evaluate((element, point) => {
+    if (!(element instanceof HTMLCanvasElement)) throw new Error('Spray canvas is missing');
+    const bounds = element.getBoundingClientRect();
+    const x = Math.floor((point.x - bounds.left) * element.width / bounds.width);
+    const y = Math.floor((point.y - bounds.top) * element.height / bounds.height);
+    return element.getContext('2d')!.getImageData(x, y, 1, 1).data[3];
+  }, points[0]);
+  expect(firstDab).toBeGreaterThan(40);
   await context.close();
 });
 

@@ -5,23 +5,24 @@
 // with hand-drawn graffiti controls beside it — no panel chrome.
 // Engine + interactions live in scripts/spray-wall.ts.
 import { Image, getImage } from 'astro:assets';
+import SprayToolButton from './footer-art/SprayToolButton.astro';
 import canTerracotta from '../assets/spray/can-terracotta.webp';
 import canSage from '../assets/spray/can-sage.webp';
 import canSlate from '../assets/spray/can-slate.webp';
 import canInk from '../assets/spray/can-ink.webp';
 import shelf from '../assets/spray/shelf.webp';
-import clearRoller from '../assets/spray/clear-roller.webp';
 import painterAtlas from '../assets/spray/painter-motion.webp';
 import motion from '../assets/spray/painter-motion.json';
 
 const painterImage = await getImage({ src: painterAtlas, width: painterAtlas.width, quality: 90 });
 
 const cans = [
-  { id: 'terracotta', color: '#9C4037', src: canTerracotta, label: 'terracotta' },
-  { id: 'sage', color: '#52735B', src: canSage, label: 'sage' },
-  { id: 'slate', color: '#5B6E80', src: canSlate, label: 'slate' },
-  { id: 'ink', color: '#2B2521', src: canInk, label: 'ink' },
+  { color: '#9C4037', src: canTerracotta, label: 'terracotta', tipX: '51%', tipY: '8%' },
+  { color: '#52735B', src: canSage, label: 'sage', tipX: '50%', tipY: '3.6%' },
+  { color: '#5B6E80', src: canSlate, label: 'slate', tipX: '51%', tipY: '4%' },
+  { color: '#2B2521', src: canInk, label: 'ink', tipX: '50%', tipY: '3%' },
 ];
+const [initialCan] = cans;
 
 ---
 
@@ -67,8 +68,8 @@ const cans = [
     <span class="spray-arm-hint" aria-hidden="true">tag the wall</span>
   </button>
 
-  <div class="spray-cursor" data-spray-cursor aria-hidden="true">
-    <img src={canTerracotta.src} alt="" width="60" />
+  <div class="spray-cursor" data-spray-cursor aria-hidden="true" style={`--tip-x: ${initialCan.tipX}; --tip-y: ${initialCan.tipY}`}>
+    <img src={initialCan.src.src} alt="" />
     <span class="spray-cursor-dot"></span>
   </div>
 
@@ -81,6 +82,8 @@ const cans = [
           class:list={['spray-can-pick', { 'is-selected': index === 0 }]}
           data-spray-can
           data-spray-color={can.color}
+          data-spray-tip-x={can.tipX}
+          data-spray-tip-y={can.tipY}
           aria-label={`${can.label} paint`}
         >
           <Image src={can.src} alt="" width={72} quality={82} loading="lazy" />
@@ -89,138 +92,113 @@ const cans = [
     </div>
 
     <div class="spray-nozzles">
-      <button type="button" class="spray-icon is-selected" data-spray-nozzle="skinny" aria-label="Skinny cap" title="skinny cap">
-        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <g class="backdrop" filter="url(#spray-rough)">
-            <path class="dab" d="M12 1.6c3-.5 6.3.7 8.1 3 1.9 2.3 2.4 5.8 1.3 8.7-1 2.8-3.6 5-6.5 5.8-3 .9-6.5.2-8.6-1.8C4.1 15.2 3.1 12 3.7 9.1c.5-2.9 2.6-5.6 5.2-6.8 1-.4 2-.6 3.1-.7Z" />
-            <path class="dab drip" d="M9.2 18.8c.2 1.8.2 3.3.1 4.8 0 .8-1.2.9-1.3.1-.2-1.7-.1-3.3.1-4.9Z" />
-            <circle class="speck" cx="22.4" cy="9.8" r="0.6" />
-          </g>
-          <g class="glyph" filter="url(#spray-soft)" transform="translate(3.36 3.36) scale(0.72)">
-            <path class="mark" pathLength="1" d="M14.4 8.3c1.9-.2 3.6-.2 5.4 0 .3 2.4.3 4.9 0 7.3-1.8.2-3.5.2-5.4 0-.2-2.4-.2-4.9 0-7.3Z" />
-            <path class="mark" pathLength="1" d="M14.3 11c-.9-.2-1.7-.2-2.5-.1l.1 2c.8.1 1.6 0 2.4-.1" />
-            <g class="fan">
-              <circle class="dot" cx="9" cy="12" r="0.8" />
-              <circle class="dot" cx="6.9" cy="11.5" r="0.65" />
-              <circle class="dot" cx="6.9" cy="12.5" r="0.65" />
-              <circle class="dot" cx="4.9" cy="12" r="0.55" />
-            </g>
-          </g>
-        </svg>
-      </button>
-      <button type="button" class="spray-icon" data-spray-nozzle="fat" aria-label="Fat cap" title="fat cap">
-        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <g class="backdrop" filter="url(#spray-rough)">
-            <path class="dab" d="M11.6 1.9c2.9-.6 6.2.3 8.1 2.5 2 2.2 2.7 5.6 1.8 8.5-.8 2.9-3.2 5.3-6.1 6.3-2.9 1-6.4.5-8.7-1.4-2.3-1.9-3.5-5-3-8 .4-2.9 2.3-5.7 4.9-7.1 1-.5 2-.7 3-.8Z" />
-            <path class="dab drip" d="M12.4 19.3c.2 1.6.2 3 .1 4.4 0 .8-1.1.9-1.2.1-.1-1.5-.1-3 .1-4.5Z" />
-            <circle class="speck" cx="1.8" cy="11" r="0.6" />
-          </g>
-          <g class="glyph" filter="url(#spray-soft)" transform="translate(3.36 3.36) scale(0.72)">
-            <path class="mark" pathLength="1" d="M14 7.4c2.2-.3 4.1-.3 6.1 0 .4 3 .4 6.1 0 9.1-2 .3-3.9.3-6.1 0-.3-3-.3-6.1 0-9.1Z" />
-            <path class="mark" pathLength="1" d="M14 10.4c-1-.2-1.9-.2-2.8-.1l.1 3.3c.9.1 1.8 0 2.7-.1" />
-            <g class="fan">
-              <circle class="dot" cx="9.5" cy="9.5" r="0.8" />
-              <circle class="dot" cx="9.3" cy="12" r="0.9" />
-              <circle class="dot" cx="9.5" cy="14.5" r="0.8" />
-              <circle class="dot" cx="6.7" cy="8.2" r="0.7" />
-              <circle class="dot" cx="6.5" cy="12" r="0.8" />
-              <circle class="dot" cx="6.7" cy="15.8" r="0.7" />
-              <circle class="dot" cx="4.3" cy="10.2" r="0.6" />
-              <circle class="dot" cx="4.3" cy="13.8" r="0.6" />
-            </g>
-          </g>
-        </svg>
-      </button>
-      <button type="button" class="spray-icon" data-spray-nozzle="needle" aria-label="Needle cap" title="needle">
-        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <g class="backdrop" filter="url(#spray-rough)">
-            <path class="dab" d="M12.3 1.7c3-.3 6.1 1 7.8 3.4 1.7 2.4 2 5.8.9 8.6-1.1 2.8-3.7 4.9-6.6 5.6-3 .7-6.4-.2-8.4-2.3-2.1-2.1-2.9-5.4-2.2-8.3.7-2.9 2.9-5.4 5.6-6.5 1-.3 1.9-.5 2.9-.5Z" />
-            <path class="dab drip" d="M15.2 18.9c.2 1.5.2 2.8.1 4.1 0 .8-1.1.9-1.2.1-.1-1.4-.1-2.8.1-4.2Z" />
-            <circle class="speck" cx="21.9" cy="16.4" r="0.6" />
-          </g>
-          <g class="glyph" filter="url(#spray-soft)" transform="translate(3.36 3.36) scale(0.72)">
-            <path class="mark" pathLength="1" d="M15 8.6c1.7-.2 3.2-.2 4.8 0 .3 2.2.3 4.5 0 6.7-1.6.2-3.1.2-4.8 0-.2-2.2-.2-4.5 0-6.7Z" />
-            <path class="mark" pathLength="1" d="M15 11.2c-2.3-.3-4.4-.3-6.4-.2l.1 1.9c2 .1 4.1 0 6.3-.2" />
-            <g class="fan">
-              <path class="mark needle-line" pathLength="1" d="M8.4 12H4.6" />
-              <circle class="dot" cx="3.2" cy="12" r="0.5" />
-            </g>
-          </g>
-        </svg>
-      </button>
+      <SprayToolButton class="is-selected" data-spray-nozzle="skinny" aria-label="Skinny cap" title="skinny cap">
+        <Fragment slot="backdrop">
+          <path class="dab" d="M12 1.6c3-.5 6.3.7 8.1 3 1.9 2.3 2.4 5.8 1.3 8.7-1 2.8-3.6 5-6.5 5.8-3 .9-6.5.2-8.6-1.8C4.1 15.2 3.1 12 3.7 9.1c.5-2.9 2.6-5.6 5.2-6.8 1-.4 2-.6 3.1-.7Z" />
+          <path class="dab drip" d="M9.2 18.8c.2 1.8.2 3.3.1 4.8 0 .8-1.2.9-1.3.1-.2-1.7-.1-3.3.1-4.9Z" />
+          <circle class="speck" cx="22.4" cy="9.8" r="0.6" />
+        </Fragment>
+        <path class="mark" pathLength="1" d="M14.4 8.3c1.9-.2 3.6-.2 5.4 0 .3 2.4.3 4.9 0 7.3-1.8.2-3.5.2-5.4 0-.2-2.4-.2-4.9 0-7.3Z" />
+        <path class="mark" pathLength="1" d="M14.3 11c-.9-.2-1.7-.2-2.5-.1l.1 2c.8.1 1.6 0 2.4-.1" />
+        <g class="fan">
+          <circle class="dot" cx="9" cy="12" r="0.8" />
+          <circle class="dot" cx="6.9" cy="11.5" r="0.65" />
+          <circle class="dot" cx="6.9" cy="12.5" r="0.65" />
+          <circle class="dot" cx="4.9" cy="12" r="0.55" />
+        </g>
+      </SprayToolButton>
+      <SprayToolButton data-spray-nozzle="fat" aria-label="Fat cap" title="fat cap">
+        <Fragment slot="backdrop">
+          <path class="dab" d="M11.6 1.9c2.9-.6 6.2.3 8.1 2.5 2 2.2 2.7 5.6 1.8 8.5-.8 2.9-3.2 5.3-6.1 6.3-2.9 1-6.4.5-8.7-1.4-2.3-1.9-3.5-5-3-8 .4-2.9 2.3-5.7 4.9-7.1 1-.5 2-.7 3-.8Z" />
+          <path class="dab drip" d="M12.4 19.3c.2 1.6.2 3 .1 4.4 0 .8-1.1.9-1.2.1-.1-1.5-.1-3 .1-4.5Z" />
+          <circle class="speck" cx="1.8" cy="11" r="0.6" />
+        </Fragment>
+        <path class="mark" pathLength="1" d="M14 7.4c2.2-.3 4.1-.3 6.1 0 .4 3 .4 6.1 0 9.1-2 .3-3.9.3-6.1 0-.3-3-.3-6.1 0-9.1Z" />
+        <path class="mark" pathLength="1" d="M14 10.4c-1-.2-1.9-.2-2.8-.1l.1 3.3c.9.1 1.8 0 2.7-.1" />
+        <g class="fan">
+          <circle class="dot" cx="9.5" cy="9.5" r="0.8" />
+          <circle class="dot" cx="9.3" cy="12" r="0.9" />
+          <circle class="dot" cx="9.5" cy="14.5" r="0.8" />
+          <circle class="dot" cx="6.7" cy="8.2" r="0.7" />
+          <circle class="dot" cx="6.5" cy="12" r="0.8" />
+          <circle class="dot" cx="6.7" cy="15.8" r="0.7" />
+          <circle class="dot" cx="4.3" cy="10.2" r="0.6" />
+          <circle class="dot" cx="4.3" cy="13.8" r="0.6" />
+        </g>
+      </SprayToolButton>
+      <SprayToolButton data-spray-nozzle="needle" aria-label="Needle cap" title="needle">
+        <Fragment slot="backdrop">
+          <path class="dab" d="M12.3 1.7c3-.3 6.1 1 7.8 3.4 1.7 2.4 2 5.8.9 8.6-1.1 2.8-3.7 4.9-6.6 5.6-3 .7-6.4-.2-8.4-2.3-2.1-2.1-2.9-5.4-2.2-8.3.7-2.9 2.9-5.4 5.6-6.5 1-.3 1.9-.5 2.9-.5Z" />
+          <path class="dab drip" d="M15.2 18.9c.2 1.5.2 2.8.1 4.1 0 .8-1.1.9-1.2.1-.1-1.4-.1-2.8.1-4.2Z" />
+          <circle class="speck" cx="21.9" cy="16.4" r="0.6" />
+        </Fragment>
+        <path class="mark" pathLength="1" d="M15 8.6c1.7-.2 3.2-.2 4.8 0 .3 2.2.3 4.5 0 6.7-1.6.2-3.1.2-4.8 0-.2-2.2-.2-4.5 0-6.7Z" />
+        <path class="mark" pathLength="1" d="M15 11.2c-2.3-.3-4.4-.3-6.4-.2l.1 1.9c2 .1 4.1 0 6.3-.2" />
+        <g class="fan">
+          <path class="mark needle-line" pathLength="1" d="M8.4 12H4.6" />
+          <circle class="dot" cx="3.2" cy="12" r="0.5" />
+        </g>
+      </SprayToolButton>
     </div>
 
     <div class="spray-actions">
-      <button type="button" class="spray-clear" data-spray-clear aria-label="Clear wall" title="clear wall">
-        <span class="spray-clear-art" aria-hidden="true">
-          <Image src={clearRoller} alt="" width={128} quality={85} loading="lazy" />
-        </span>
-        <span class="spray-clear-label">Clear</span>
-      </button>
-      <button type="button" class="spray-icon" data-spray-undo aria-label="Undo last stroke" title="undo">
-        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <g class="backdrop" filter="url(#spray-rough)">
-            <path class="dab" d="M12 1.6c3-.5 6.3.7 8.1 3 1.9 2.3 2.4 5.8 1.3 8.7-1 2.8-3.6 5-6.5 5.8-3 .9-6.5.2-8.6-1.8C4.1 15.2 3.1 12 3.7 9.1c.5-2.9 2.6-5.6 5.2-6.8 1-.4 2-.6 3.1-.7Z" />
-            <path class="dab drip" d="M8.6 18.9c.2 2 .2 3.7.1 5.3 0 .8-1.2.9-1.3.1-.2-1.9-.1-3.6.1-5.4Z" />
-            <path class="dab drip" d="M15.9 18.3c.2 1.4.2 2.7.1 4 0 .7-1 .8-1.1.1-.1-1.4-.1-2.7.1-4.1Z" />
-            <circle class="speck" cx="22.6" cy="7.2" r="0.7" />
-            <circle class="speck" cx="1.6" cy="13.4" r="0.6" />
-          </g>
-          <g class="glyph" filter="url(#spray-soft)" transform="translate(3.36 3.36) scale(0.72)">
-            <path class="mark" pathLength="1" d="M17 15.2c.8-2.7-.3-5.5-2.9-6.8-2.2-1.1-4.9-.7-6.7.9" />
-            <path class="mark" pathLength="1" d="M9.9 5.6 7.2 9.4l4.1 1.2" />
-          </g>
-        </svg>
-      </button>
-      <button type="button" class="spray-icon" data-spray-save aria-label="Download your piece" title="save your piece">
-        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <g class="backdrop" filter="url(#spray-rough)">
-            <path class="dab" d="M11.6 1.9c2.9-.6 6.2.3 8.1 2.5 2 2.2 2.7 5.6 1.8 8.5-.8 2.9-3.2 5.3-6.1 6.3-2.9 1-6.4.5-8.7-1.4-2.3-1.9-3.5-5-3-8 .4-2.9 2.3-5.7 4.9-7.1 1-.5 2-.7 3-.8Z" />
-            <path class="dab drip" d="M10.2 19.1c.2 1.8.2 3.4.1 4.9 0 .8-1.2.9-1.3.1-.2-1.8-.1-3.4.1-5Z" />
-            <circle class="speck" cx="22.2" cy="15.8" r="0.6" />
-            <circle class="speck" cx="2.2" cy="6.8" r="0.6" />
-          </g>
-          <g class="glyph" filter="url(#spray-soft)" transform="translate(3.36 3.36) scale(0.72)">
-            <path class="mark" pathLength="1" d="M12.1 5.2c-.2 2.6-.1 4.5 0 6.8" />
-            <path class="mark" pathLength="1" d="m9 9.6 3.2 3.7 3-3.9" />
-            <path class="mark" pathLength="1" d="M6.9 14.9c-.3 1.3-.2 2.2.1 3.2 3.5.4 6.7.4 10.1 0 .3-1 .4-1.9.1-3.2" />
-          </g>
-        </svg>
-      </button>
-      <button type="button" class="spray-icon" data-spray-mute aria-label="Toggle spray sound" aria-pressed="false" title="sound">
-        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <g class="backdrop" filter="url(#spray-rough)">
-            <path class="dab" d="M12.3 1.7c3-.3 6.1 1 7.8 3.4 1.7 2.4 2 5.8.9 8.6-1.1 2.8-3.7 4.9-6.6 5.6-3 .7-6.4-.2-8.4-2.3-2.1-2.1-2.9-5.4-2.2-8.3.7-2.9 2.9-5.4 5.6-6.5 1-.3 1.9-.5 2.9-.5Z" />
-            <path class="dab drip" d="M13.4 19.2c.2 1.6.2 3 .1 4.4 0 .8-1.1.9-1.2.1-.1-1.6-.1-3 .1-4.5Z" />
-            <circle class="speck" cx="21.8" cy="18.2" r="0.6" />
-            <circle class="speck" cx="1.8" cy="9.2" r="0.6" />
-          </g>
-          <g class="glyph" filter="url(#spray-soft)" transform="translate(3.36 3.36) scale(0.72)">
-            <path class="mark" pathLength="1" d="M7.4 9.9c-.8.1-1.4.1-2 0-.2 1.4-.2 2.6 0 4 .6-.1 1.3-.1 2.1 0l3.3 3c.3-3.2.3-6.6 0-9.9l-3.4 2.9Z" />
-            <g class="snd-wave">
-              <circle class="dot" cx="14.6" cy="12" r="1" />
-              <circle class="dot" cx="16.9" cy="9.3" r="0.85" />
-              <circle class="dot" cx="16.9" cy="14.7" r="0.85" />
-              <circle class="dot" cx="19.2" cy="12" r="0.75" />
-            </g>
-            <path class="mark snd-slash" pathLength="1" d="M14.3 9.5c1.7 1.6 3.2 3.3 4.7 5.1" />
-          </g>
-        </svg>
-      </button>
-      <button type="button" class="spray-icon spray-close" data-spray-close aria-label="Stop spraying" title="put the can down">
-        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <g class="backdrop" filter="url(#spray-rough)">
-            <path class="dab" d="M11.8 1.8c3-.4 6.2.5 8 2.8 1.9 2.3 2.5 5.7 1.5 8.6-.9 2.9-3.4 5.1-6.3 6-3 .8-6.5.3-8.6-1.7-2.2-2-3.3-5.2-2.7-8.1.5-3 2.5-5.7 5.1-7 1-.4 2-.5 3-.6Z" />
-            <path class="dab drip" d="M14.6 18.7c.2 1.9.2 3.5.1 5.1 0 .8-1.2.9-1.3.1-.2-1.8-.1-3.5.1-5.2Z" />
-            <circle class="speck" cx="21.6" cy="6" r="0.7" />
-            <circle class="speck" cx="2.4" cy="17.2" r="0.6" />
-          </g>
-          <g class="glyph" filter="url(#spray-soft)" transform="translate(3.36 3.36) scale(0.72)">
-            <path class="mark" pathLength="1" d="M7.3 7c3.2 3.2 6.2 6.4 9.4 10" />
-            <path class="mark" pathLength="1" d="M16.9 6.7c-3.3 3.1-6.5 6.5-9.4 10.2" />
-          </g>
-        </svg>
-      </button>
+      <SprayToolButton data-spray-clear aria-label="Clear wall" title="Clear wall">
+        <Fragment slot="backdrop">
+          <path class="dab" d="M12.3 1.7c3-.3 6.1 1 7.8 3.4 1.7 2.4 2 5.8.9 8.6-1.1 2.8-3.7 4.9-6.6 5.6-3 .7-6.4-.2-8.4-2.3-2.1-2.1-2.9-5.4-2.2-8.3.7-2.9 2.9-5.4 5.8-6.5Z" />
+          <path class="dab drip" d="M11.2 18.9c.2 1.5.2 2.8.1 4.1 0 .8-1.2.9-1.3.1-.1-1.4-.1-2.8.1-4.2Z" />
+          <circle class="speck" cx="21.9" cy="16.4" r="0.6" />
+        </Fragment>
+        <path class="mark" pathLength="1" d="M7.6 7.5H14.9A1.6 1.6 0 0 1 14.9 10.7H7.6A1.6 1.6 0 0 1 7.6 7.5Z" />
+        <path class="mark" pathLength="1" d="M16.5 9.1H17.2Q18 9.1 18 9.9V12.3Q18 13.1 17.2 13.1H12.3Q11.5 13.1 11.5 13.9V18.2" />
+      </SprayToolButton>
+      <SprayToolButton data-spray-undo aria-label="Undo last stroke" title="undo">
+        <Fragment slot="backdrop">
+          <path class="dab" d="M12 1.6c3-.5 6.3.7 8.1 3 1.9 2.3 2.4 5.8 1.3 8.7-1 2.8-3.6 5-6.5 5.8-3 .9-6.5.2-8.6-1.8C4.1 15.2 3.1 12 3.7 9.1c.5-2.9 2.6-5.6 5.2-6.8 1-.4 2-.6 3.1-.7Z" />
+          <path class="dab drip" d="M8.6 18.9c.2 2 .2 3.7.1 5.3 0 .8-1.2.9-1.3.1-.2-1.9-.1-3.6.1-5.4Z" />
+          <path class="dab drip" d="M15.9 18.3c.2 1.4.2 2.7.1 4 0 .7-1 .8-1.1.1-.1-1.4-.1-2.7.1-4.1Z" />
+          <circle class="speck" cx="22.6" cy="7.2" r="0.7" />
+          <circle class="speck" cx="1.6" cy="13.4" r="0.6" />
+        </Fragment>
+        <path class="mark" pathLength="1" d="M17 15.2c.8-2.7-.3-5.5-2.9-6.8-2.2-1.1-4.9-.7-6.7.9" />
+        <path class="mark" pathLength="1" d="M9.9 5.6 7.2 9.4l4.1 1.2" />
+      </SprayToolButton>
+      <SprayToolButton data-spray-save aria-label="Download your piece" title="save your piece">
+        <Fragment slot="backdrop">
+          <path class="dab" d="M11.6 1.9c2.9-.6 6.2.3 8.1 2.5 2 2.2 2.7 5.6 1.8 8.5-.8 2.9-3.2 5.3-6.1 6.3-2.9 1-6.4.5-8.7-1.4-2.3-1.9-3.5-5-3-8 .4-2.9 2.3-5.7 4.9-7.1 1-.5 2-.7 3-.8Z" />
+          <path class="dab drip" d="M10.2 19.1c.2 1.8.2 3.4.1 4.9 0 .8-1.2.9-1.3.1-.2-1.8-.1-3.4.1-5Z" />
+          <circle class="speck" cx="22.2" cy="15.8" r="0.6" />
+          <circle class="speck" cx="2.2" cy="6.8" r="0.6" />
+        </Fragment>
+        <path class="mark" pathLength="1" d="M12.1 5.2c-.2 2.6-.1 4.5 0 6.8" />
+        <path class="mark" pathLength="1" d="m9 9.6 3.2 3.7 3-3.9" />
+        <path class="mark" pathLength="1" d="M6.9 14.9c-.3 1.3-.2 2.2.1 3.2 3.5.4 6.7.4 10.1 0 .3-1 .4-1.9.1-3.2" />
+      </SprayToolButton>
+      <SprayToolButton data-spray-mute aria-label="Toggle spray sound" aria-pressed="false" title="sound">
+        <Fragment slot="backdrop">
+          <path class="dab" d="M12.3 1.7c3-.3 6.1 1 7.8 3.4 1.7 2.4 2 5.8.9 8.6-1.1 2.8-3.7 4.9-6.6 5.6-3 .7-6.4-.2-8.4-2.3-2.1-2.1-2.9-5.4-2.2-8.3.7-2.9 2.9-5.4 5.6-6.5 1-.3 1.9-.5 2.9-.5Z" />
+          <path class="dab drip" d="M13.4 19.2c.2 1.6.2 3 .1 4.4 0 .8-1.1.9-1.2.1-.1-1.6-.1-3 .1-4.5Z" />
+          <circle class="speck" cx="21.8" cy="18.2" r="0.6" />
+          <circle class="speck" cx="1.8" cy="9.2" r="0.6" />
+        </Fragment>
+        <path class="mark" pathLength="1" d="M7.4 9.9c-.8.1-1.4.1-2 0-.2 1.4-.2 2.6 0 4 .6-.1 1.3-.1 2.1 0l3.3 3c.3-3.2.3-6.6 0-9.9l-3.4 2.9Z" />
+        <g class="snd-wave">
+          <circle class="dot" cx="14.6" cy="12" r="1" />
+          <circle class="dot" cx="16.9" cy="9.3" r="0.85" />
+          <circle class="dot" cx="16.9" cy="14.7" r="0.85" />
+          <circle class="dot" cx="19.2" cy="12" r="0.75" />
+        </g>
+        <path class="mark snd-slash" pathLength="1" d="M14.3 9.5c1.7 1.6 3.2 3.3 4.7 5.1" />
+      </SprayToolButton>
+      <SprayToolButton data-spray-close aria-label="Stop spraying" title="put the can down">
+        <Fragment slot="backdrop">
+          <path class="dab" d="M11.8 1.8c3-.4 6.2.5 8 2.8 1.9 2.3 2.5 5.7 1.5 8.6-.9 2.9-3.4 5.1-6.3 6-3 .8-6.5.3-8.6-1.7-2.2-2-3.3-5.2-2.7-8.1.5-3 2.5-5.7 5.1-7 1-.4 2-.5 3-.6Z" />
+          <path class="dab drip" d="M14.6 18.7c.2 1.9.2 3.5.1 5.1 0 .8-1.2.9-1.3.1-.2-1.8-.1-3.5.1-5.2Z" />
+          <circle class="speck" cx="21.6" cy="6" r="0.7" />
+          <circle class="speck" cx="2.4" cy="17.2" r="0.6" />
+        </Fragment>
+        <path class="mark" pathLength="1" d="M7.3 7c3.2 3.2 6.2 6.4 9.4 10" />
+        <path class="mark" pathLength="1" d="M16.9 6.7c-3.3 3.1-6.5 6.5-9.4 10.2" />
+      </SprayToolButton>
     </div>
   </div>
 </div>
@@ -302,61 +280,6 @@ const cans = [
   [aria-disabled="true"] {
     opacity: 0.45;
     cursor: wait;
-  }
-
-  .spray-clear {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.15rem;
-    min-height: 2.9rem;
-    padding: 0;
-    border: 0;
-    background: none;
-    color: var(--ink);
-    cursor: pointer;
-  }
-
-  .spray-clear-art {
-    position: relative;
-    display: block;
-    width: 2.4rem;
-    aspect-ratio: 257 / 340;
-    overflow: clip;
-    transform-origin: 30% 85%;
-    transition: transform 220ms var(--ease-bounce);
-    filter: drop-shadow(0 2px 2px rgb(43 37 33 / 0.2));
-  }
-
-  .spray-clear-art :global(img) {
-    position: absolute;
-    left: 0;
-    top: 0;
-    width: 100%;
-    height: auto;
-  }
-
-  .spray-clear-label {
-    padding: 0.2rem 0.5rem;
-    border-radius: 48% 40% 44% 35%;
-    background: var(--paper-raised);
-    font: 700 1rem / 1.3 var(--font-body);
-    box-shadow: 0 3px 4px rgb(43 37 33 / 0.2);
-  }
-
-  .spray-clear:is(:hover, :focus-visible) .spray-clear-art {
-    transform: translateY(-4px) rotate(-12deg);
-  }
-
-  .spray-clear:active .spray-clear-art {
-    transform: translateY(2px) rotate(8deg);
-  }
-
-  .spray-wall[data-spray-clearing="true"] .spray-clear-art {
-    animation: roller-pickup 280ms ease-out both;
-  }
-
-  @keyframes roller-pickup {
-    to { transform: translate(8px, -14px) rotate(-20deg); opacity: 0; }
   }
 
   /* While armed, the footer content stands aside (visually and for input) so
@@ -574,30 +497,25 @@ const cans = [
     will-change: transform;
   }
 
-  .spray-wall.is-armed .spray-cursor {
+  .spray-wall.is-armed .spray-cursor.is-tracking {
     display: block;
   }
 
-  /* Touch: your finger is the can — the pointer-follower only makes sense
-     with a mouse, and otherwise sits stranded in the corner. */
-  @media (hover: none) {
-    .spray-wall.is-armed .spray-cursor {
-      display: none;
-    }
-  }
-
   .spray-cursor img {
+    display: block;
     width: 3.4rem;
     height: auto;
-    margin: 6px 0 0 4px;
+    translate: calc(0% - var(--tip-x)) calc(0% - var(--tip-y));
+    transform-origin: var(--tip-x) var(--tip-y);
+    rotate: -8deg;
     filter: drop-shadow(0 4px 8px rgb(43 37 33 / 0.35));
   }
 
-  /* Crosshair dot marks the actual spray point (the pointer position). */
   .spray-cursor-dot {
     position: absolute;
-    top: -3px;
-    left: -3px;
+    top: 0;
+    left: 0;
+    translate: -50% -50%;
     width: 6px;
     height: 6px;
     border: 1px solid var(--paper-raised);
@@ -606,11 +524,8 @@ const cans = [
   }
 
   .spray-cursor.is-spraying img {
-    transform: translateY(1px) scale(0.98);
-  }
-
-  .spray-cursor.is-rattling img {
-    animation: spray-can-shake 420ms var(--ease-bounce);
+    rotate: -18deg;
+    scale: 0.98;
   }
 
   /* --- Palette: floating shelf + floating controls, no panel chrome ------- */
@@ -693,150 +608,6 @@ const cans = [
     gap: var(--space-1);
   }
 
-  .spray-icon {
-    position: relative;
-    width: 2.9rem;
-    aspect-ratio: 1;
-    padding: 0;
-    border: none;
-    background: none;
-    color: var(--ink);
-    cursor: pointer;
-    filter: drop-shadow(0 3px 4px rgb(43 37 33 / 0.26));
-    transition: translate var(--duration-default) var(--ease-bounce);
-  }
-
-  .spray-icon svg {
-    width: 100%;
-    height: 100%;
-    overflow: visible;
-  }
-
-  .spray-icon .dab {
-    fill: var(--paper-raised);
-  }
-
-  .spray-icon .speck {
-    fill: var(--paper-raised);
-    opacity: 0.55;
-  }
-
-  .spray-icon .mark {
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 2;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    stroke-dasharray: 1;
-  }
-
-  .spray-icon .needle-line {
-    stroke-width: 1.4;
-  }
-
-  .spray-icon .dot {
-    fill: currentColor;
-    transform-box: fill-box;
-    transform-origin: center;
-  }
-
-  .spray-icon:active {
-    translate: 0 1px;
-    scale: 0.94;
-  }
-
-  /* Selected nozzle cap flips terracotta with a paper stencil. */
-  .spray-icon.is-selected {
-    color: var(--paper-raised);
-  }
-
-  .spray-icon.is-selected .dab,
-  .spray-icon.is-selected .speck {
-    fill: var(--accent);
-  }
-
-  /* Sound toggle: overspray-dot waves when on, a slash when muted. */
-  .spray-icon .snd-wave {
-    display: none;
-  }
-
-  .spray-icon.is-on .snd-wave {
-    display: block;
-  }
-
-  .spray-icon.is-on .snd-slash {
-    display: none;
-  }
-
-  .spray-icon.is-on {
-    color: var(--accent);
-  }
-
-  /* Hover: settle-lift, then the glyph spray-draws itself back on — strictly
-     one stroke at a time, like a real can. Drips stretch; nozzle fans puff
-     out of the cap tip only after the cap is drawn. */
-  :global(html.pointer-moved) .spray-icon:hover {
-    translate: 0 -3px;
-  }
-
-  :global(html.pointer-moved) .spray-icon:hover .glyph .mark {
-    animation: spray-draw 260ms ease-in-out backwards;
-  }
-
-  :global(html.pointer-moved) .spray-icon:hover .glyph .mark:nth-of-type(2) {
-    animation-delay: 260ms;
-  }
-
-  :global(html.pointer-moved) .spray-icon:hover .glyph .mark:nth-of-type(3) {
-    animation-delay: 520ms;
-  }
-
-  :global(html.pointer-moved) .spray-icon:hover .glyph .dot {
-    animation: spray-dot-pop 260ms var(--ease-bounce) backwards;
-  }
-
-  :global(html.pointer-moved) .spray-icon:hover .glyph .dot:nth-of-type(1) { animation-delay: 560ms; }
-  :global(html.pointer-moved) .spray-icon:hover .glyph .dot:nth-of-type(2) { animation-delay: 640ms; }
-  :global(html.pointer-moved) .spray-icon:hover .glyph .dot:nth-of-type(3) { animation-delay: 720ms; }
-  :global(html.pointer-moved) .spray-icon:hover .glyph .dot:nth-of-type(4) { animation-delay: 800ms; }
-
-  .spray-icon .drip {
-    transform-box: fill-box;
-    transform-origin: center top;
-    transition: scale 380ms var(--ease-bounce);
-  }
-
-  :global(html.pointer-moved) .spray-icon:hover .drip {
-    scale: 1 1.45;
-  }
-
-  .spray-icon .fan {
-    transform-box: fill-box;
-    transform-origin: 100% 50%;
-  }
-
-  :global(html.pointer-moved) .spray-icon:hover .fan {
-    animation: spray-fan-out 380ms ease-out 540ms backwards;
-  }
-
-  @keyframes spray-draw {
-    from { stroke-dashoffset: 1; }
-  }
-
-  @keyframes spray-dot-pop {
-    from {
-      scale: 0;
-      opacity: 0;
-    }
-  }
-
-  @keyframes spray-fan-out {
-    from {
-      scale: 0.15 1;
-      opacity: 0;
-    }
-  }
-
   /* --- Shelf-open entrance: shelf rises, cans drop in, controls follow ---- */
   .spray-wall.is-armed .spray-cans {
     animation: spray-shelf-rise 460ms var(--ease-bounce) backwards;
@@ -890,10 +661,6 @@ const cans = [
       width: 1.55rem;
     }
 
-    .spray-icon {
-      width: 2.75rem;
-    }
-
     .spray-arm {
       bottom: calc(var(--space-20) + var(--space-6));
     }
@@ -901,14 +668,10 @@ const cans = [
 
   @media (prefers-reduced-motion: reduce) {
     .spray-arm.is-shaking :global(img),
-    .spray-cursor.is-rattling img,
     .spray-wall.is-armed .spray-cans,
     .spray-wall.is-armed .spray-can-pick,
     .spray-wall.is-armed .spray-nozzles,
     .spray-wall.is-armed .spray-actions,
-    .spray-icon .glyph .mark,
-    .spray-icon .glyph .dot,
-    .spray-icon .fan,
     .spray-tag-status {
       animation: none !important;
     }
@@ -919,12 +682,6 @@ const cans = [
 
     .spray-wall[data-tag="up"] .spray-stencil {
       translate: none;
-    }
-
-    .spray-icon,
-    .spray-clear-art,
-    .spray-icon .drip {
-      transition: none;
     }
   }
 </style>

@@ -139,6 +139,75 @@ async function expectEmpty(page: Page) {
   await expect.poll(() => alphaPixels(page), { timeout: 5000 }).toBe(0);
 }
 
+test('the aim dot stays on the pointer and the needle paints beneath it', async ({ page }) => {
+  await openWall(page);
+  await page.getByRole('button', { name: 'Needle cap' }).click();
+  const dot = wall(page).locator('.spray-cursor-dot');
+  const target = await safePaintPoint(page);
+  for (const [index, color] of ['terracotta', 'sage', 'slate', 'ink'].entries()) {
+    await page.getByRole('button', { name: `${color} paint` }).click();
+    const point = { x: Math.round(target.x - index * 22), y: Math.round(target.y) };
+    await page.mouse.move(point.x, point.y);
+
+    const aim = async () => {
+      const box = await dot.boundingBox();
+      if (!box) throw new Error('Spray aim dot is missing');
+      return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+    };
+    const hover = await aim();
+    expect(hover.x).toBeCloseTo(point.x, 0);
+    expect(hover.y).toBeCloseTo(point.y, 0);
+
+    await page.mouse.down();
+    const pressed = await aim();
+    await page.mouse.up();
+    expect(pressed.x).toBeCloseTo(point.x, 0);
+    expect(pressed.y).toBeCloseTo(point.y, 0);
+    const opacity = await canvas(page).evaluate((element, { x, y }) => {
+      if (!(element instanceof HTMLCanvasElement)) throw new Error('Spray canvas is missing');
+      const bounds = element.getBoundingClientRect();
+      const pixelX = Math.floor((x - bounds.left) * element.width / bounds.width);
+      const pixelY = Math.floor((y - bounds.top) * element.height / bounds.height);
+      return element.getContext('2d')!.getImageData(pixelX, pixelY, 1, 1).data[3];
+    }, pressed);
+    expect(opacity).toBeGreaterThan(60);
+  }
+  await page.getByRole('button', { name: 'Undo last stroke' }).hover();
+  await expect(dot).toBeHidden();
+});
+
+for (const width of [1280, 375]) {
+  test(`Clear shares the spray tool size and motion at ${width}px`, async ({ page, browserName }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await openWall(page);
+    const clear = page.getByRole('button', { name: 'Clear wall' });
+    const undo = page.getByRole('button', { name: 'Undo last stroke' });
+    const clearBox = await clear.boundingBox();
+    const undoBox = await undo.boundingBox();
+    expect(clearBox?.width).toBe(undoBox?.width);
+    expect(clearBox?.height).toBe(undoBox?.height);
+    expect(clearBox?.width).toBeGreaterThanOrEqual(44);
+
+    const motion = (button: typeof clear) => button
+      .locator('svg .glyph path').first()
+      .evaluate((path) => getComputedStyle(path).animationName);
+    await undo.hover();
+    const hoverMotion = await motion(undo);
+    expect(hoverMotion).not.toBe('none');
+    await clear.hover();
+    expect(await motion(clear)).toBe(hoverMotion);
+
+    await page.getByRole('button', { name: 'Needle cap' }).hover();
+    await page.getByRole('button', { name: 'Needle cap' }).focus();
+    await page.keyboard.press(browserName === 'webkit' ? 'Alt+Tab' : 'Tab');
+    await expect(clear).toBeFocused();
+    expect(await motion(clear)).toBe(hoverMotion);
+
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    expect(await motion(clear)).toBe('none');
+  });
+}
+
 test('paint remains visible after Stop, reloads before arming, and survives a viewport resize', async ({ page }) => {
   await page.setViewportSize({ width: 1100, height: 800 });
   const imageLeaks: string[] = [];
@@ -323,8 +392,9 @@ test('Clear wall animates, removes persisted paint, and cannot resurrect it on r
   expect(await page.evaluate((key) => localStorage.getItem(key), STORAGE_KEY)).not.toBeNull();
 
   const startedAt = Date.now();
-  await expect(page.getByRole('button', { name: 'Clear wall' }).getByText('Clear', { exact: true })).toBeVisible();
-  await page.getByRole('button', { name: 'Clear wall' }).click();
+  const clear = page.getByRole('button', { name: 'Clear wall' });
+  await expect(clear).toBeVisible();
+  await clear.click();
   await expect(wall(page)).toHaveAttribute('data-spray-clearing', 'true');
   await page.waitForTimeout(1200);
   await page.screenshot({ path: testInfo.outputPath('clear-wall.png') });

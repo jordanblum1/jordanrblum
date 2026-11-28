@@ -1,6 +1,8 @@
 # Website working instructions
 
-For portfolio footer edits, use the [footer verification map](README.md#portfolio-footer-verification). The resting footer and the return from spray mode are distinct QA states.
+For controls in an existing family, reuse the shared component that owns hit targets and interaction states. Verify the new control alongside its neighbors on desktop and compact screens.
+
+For portfolio footer edits, use the [footer verification map](README.md#portfolio-footer-verification). The resting footer and the return from spray mode are distinct QA states. For toolbar or paint input changes, follow the [spray-wall interaction contract](docs/spray-wall.md#interaction-contract).
 
 ## Stamp Shift website scope
 
