@@ -60,6 +60,65 @@ test('homepage archive includes the featured projects and omits weaker retired e
   await expect(page.locator('.more-section')).not.toContainText('Poker Night');
 });
 
+for (const path of ['/', '/about']) {
+  test(`every archive row on ${path} reveals its own loaded preview`, async ({ page }) => {
+    await page.goto(path);
+    const archive = page.locator('[data-archive-peek-root]');
+    const previewCard = archive.locator('.archive-peek-card');
+    const activeImage = previewCard.locator('img.is-active');
+    const thumbnails = new Set<string>();
+
+    for (const row of await archive.getByRole('row').all()) {
+      const title = await row.getByRole('rowheader').innerText();
+      await row.hover();
+      await expect(previewCard, title).toHaveCSS('opacity', '1', { timeout: 1500 });
+      await expect(activeImage, title).toHaveCount(1);
+      await expect.poll(() => activeImage.evaluate(image =>
+        image instanceof HTMLImageElement && image.complete && image.naturalWidth > 0
+      ), { message: title }).toBe(true);
+      const source = await activeImage.getAttribute('src');
+      if (!source) throw new Error(`${title} has no preview image source`);
+      expect(thumbnails.has(source), title).toBe(false);
+      thumbnails.add(source);
+    }
+
+    await page.mouse.move(0, 0);
+    await expect(previewCard).toHaveCSS('opacity', '0');
+  });
+}
+
+test.describe('touch archive', () => {
+  test.use({ isMobile: true, hasTouch: true, viewport: { width: 375, height: 812 } });
+
+  test('each project has an inline thumbnail on a phone', async ({ page }) => {
+    for (const path of ['/', '/about']) {
+      await page.goto(path);
+      const archive = page.locator('[data-archive-peek-root]');
+      await expect(archive.locator('[data-archive-peek]')).toBeHidden();
+      for (const row of await archive.getByRole('row').all()) {
+        const link = row.getByRole('link');
+        const thumb = link.locator('img');
+        await expect(thumb, await link.innerText()).toBeVisible();
+        await thumb.scrollIntoViewIfNeeded();
+        await expect.poll(() => thumb.evaluate(image =>
+          image instanceof HTMLImageElement && image.complete && image.naturalWidth > 0
+        )).toBe(true);
+      }
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    }
+  });
+});
+
+test('reduced motion shows static archive thumbnails', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  const archive = page.locator('[data-archive-peek-root]');
+  await expect(archive.locator('[data-archive-peek]')).toBeHidden();
+  for (const row of await archive.getByRole('row').all()) {
+    await expect(row.getByRole('link').locator('img')).toBeVisible();
+  }
+});
+
 test('project artwork gets one-shot card reactions and a continuous fountain', async ({ page }) => {
   await page.goto('/');
 

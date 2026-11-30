@@ -12,6 +12,7 @@ test.describe('no JavaScript', () => {
     await expect(page.locator('#work .project-item')).toHaveCount(4);
     await expect(page.locator('#work .project-item').first()).toBeVisible();
     await expect(page.locator('.more-section .archive-table tbody tr')).toHaveCount(8);
+    await expect(page.locator('.more-section .archive-thumb:visible')).toHaveCount(8);
     await expect(page.getByRole('link', { name: /Read the longer version/ })).toHaveAttribute('href', '/about');
     await expect(page.locator('.personal-note img.personal-note-image')).toBeVisible();
     await expect(page.locator('.personal-note img.note-logo')).toBeVisible();
@@ -61,6 +62,7 @@ test.describe('no JavaScript', () => {
     await expect(disclosures.nth(0)).not.toHaveAttribute('open', '');
     await expect(disclosures.nth(1)).toHaveAttribute('open', '');
     await expect(page.locator('#projects .archive-table tbody tr')).toHaveCount(8);
+    await expect(page.locator('#projects .archive-thumb:visible')).toHaveCount(8);
     await expect(page.locator('html')).not.toHaveClass(/\bjs\b/);
     for (const revealTarget of await page.locator('[data-page-reveal]').all()) {
       await expect(revealTarget).toBeVisible();

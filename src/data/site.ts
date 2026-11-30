@@ -1,4 +1,5 @@
 import { iosAppsSummary } from './ios-apps';
+import type { ArchivePeek } from './archive-previews';
 
 export type WorkVisual = 'jex' | 'ios-apps' | 'savvy' | 'roam' | 'procore' | 'chicks' | 'citibike' | 'workday';
 
@@ -55,21 +56,12 @@ export type ExperienceItem = ExperienceItemBase & (
     }
 );
 
-export type ArchivePeek =
-  | 'chicks'
-  | 'citibike'
-  | 'wimdy'
-  | 'roast'
-  | 'blum'
-  | 'photos';
-
 export interface ArchiveItem {
   title: string;
   date: string;
   description: string;
-  href?: string;
-  /** Key into ArchiveList's peek-image map; rows with one get the hover polaroid. */
-  peek?: ArchivePeek;
+  href: string;
+  peek: ArchivePeek;
 }
 
 export const hero = {
@@ -276,8 +268,15 @@ export const projectArchive: ArchiveItem[] = [
     date: '2026',
     description: 'Find your X bookmarks and likes by meaning, not just keywords.',
     href: 'https://jex.buildwithblum.com/demo',
+    peek: 'jex',
   },
-  { title: 'iOS apps', date: '2026', description: iosAppsSummary, href: 'https://buildwithblum.com/work' },
+  {
+    title: 'iOS apps',
+    date: '2026',
+    description: iosAppsSummary,
+    href: 'https://buildwithblum.com/work',
+    peek: 'ios-apps',
+  },
   {
     title: 'Chicks of NYC',
     date: '2025—',

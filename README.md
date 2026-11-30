@@ -23,6 +23,12 @@ The site deploys to S3, with optional CloudFront invalidation, on pushes to `mas
 
 `develop` hangs a darkroom print of the page's own words. In Chrome with HTML-in-Canvas, the real DOM develops through a WebGL shader and stays selectable; other browsers get the same print with a CSS develop. To turn the API on for visitors, register for the [HTML-in-Canvas origin trial](https://developer.chrome.com/origintrials/#/view_trial/3478467762190286849) and set `PUBLIC_HTML_IN_CANVAS_OT_TOKEN` at build time; `Base.astro` adds the `origin-trial` meta tag only when it's set.
 
+## Project archive previews
+
+Each public archive entry in `src/data/site.ts` links to the project and names a 4:3 preview registered in `src/data/archive-previews.ts`. Use real project artwork. Keep the image imports in the preview registry so the text catalogue stays usable by the assistant's biography build. Home and About share the archive. Its desktop hover print and static thumbnail use the same art.
+
+Run `pnpm lint:archive` after changing an entry. The same rule runs with `pnpm test:unit` in CI. Run `pnpm exec playwright test tests/e2e/work.spec.ts tests/e2e/nojs.spec.ts` to verify every row on hover and touch, plus the static fallback with reduced motion or JavaScript disabled.
+
 ## Portfolio footer verification
 
 | Journey | Implementation | Visible success |
