@@ -8,6 +8,7 @@
     "preview": "astro preview",
     "capture:roam": "node scripts/record-roam-demos.mjs",
     "typecheck": "astro sync && tsc --noEmit",
+    "lint:archive": "vitest run tests/unit/archive-previews.test.ts",
     "test:unit": "vitest run",
     "test:e2e": "playwright test",
     "test:footer": "playwright test tests/e2e/footer-actions.spec.ts tests/e2e/spray.spec.ts tests/e2e/spray-wall.spec.ts",

@@ -1,12 +1,7 @@
 ---
 import { Image } from 'astro:assets';
-import type { ArchiveItem, ArchivePeek } from '../data/site';
-import peekChicks from '../assets/projects/peek-chicks.webp';
-import peekCitibike from '../assets/projects/peek-citibike.webp';
-import peekWimdy from '../assets/projects/peek-wimdy.webp';
-import peekRoast from '../assets/projects/peek-roast.webp';
-import peekBlum from '../assets/projects/peek-blum.webp';
-import peekPhotos from '../assets/projects/peek-photos.webp';
+import { archivePreviews } from '../data/archive-previews';
+import type { ArchiveItem } from '../data/site';
 
 interface Props {
   items: ArchiveItem[];
@@ -15,18 +10,7 @@ interface Props {
 
 const { items, compact = false } = Astro.props;
 
-// All peek assets are purpose-cropped to 4:3 (tools in the repo history) so the
-// polaroid frame never crops them unpredictably.
-const peekImages: Record<ArchivePeek, ImageMetadata> = {
-  chicks: peekChicks,
-  citibike: peekCitibike,
-  wimdy: peekWimdy,
-  roast: peekRoast,
-  blum: peekBlum,
-  photos: peekPhotos,
-};
-
-const peeksInUse = [...new Set(items.flatMap((item) => (item.peek ? [item.peek] : [])))];
+const peeksInUse = [...new Set(items.map((item) => item.peek))];
 ---
 
 <div class="archive-block" data-archive-peek-root>
@@ -43,23 +27,19 @@ const peeksInUse = [...new Set(items.flatMap((item) => (item.peek ? [item.peek] 
         <tr data-peek={item.peek}>
           <td class="archive-date mono-meta">{item.date}</td>
           <th scope="row" class="archive-title">
-            {item.href ? (
-              <a href={item.href} target="_blank" rel="noopener">
-                {item.peek && (
-                  <Image
-                    class="archive-thumb"
-                    src={peekImages[item.peek]}
-                    alt=""
-                    width={96}
-                    quality={78}
-                    loading="lazy" decoding="async"
-                  />
-                )}
-                <span>{item.title}</span>
-                <span class="archive-arrow" aria-hidden="true">↗</span>
-                <span class="visually-hidden"> (opens in a new tab)</span>
-              </a>
-            ) : item.title}
+            <a href={item.href} target="_blank" rel="noopener">
+              <Image
+                class="archive-thumb"
+                src={archivePreviews[item.peek]}
+                alt=""
+                width={96}
+                quality={78}
+                loading="lazy" decoding="async"
+              />
+              <span>{item.title}</span>
+              <span class="archive-arrow" aria-hidden="true">↗</span>
+              <span class="visually-hidden"> (opens in a new tab)</span>
+            </a>
           </th>
           <td class="archive-description">{item.description}</td>
         </tr>
@@ -79,7 +59,7 @@ const peeksInUse = [...new Set(items.flatMap((item) => (item.peek ? [item.peek] 
             <Image
               class="archive-peek-image"
               data-peek-image={slug}
-              src={peekImages[slug]}
+              src={archivePreviews[slug]}
               alt=""
               width={352}
               quality={80}
@@ -93,9 +73,6 @@ const peeksInUse = [...new Set(items.flatMap((item) => (item.peek ? [item.peek] 
 </div>
 
 <script>
-  // Hover polaroid: a small tilted print follows the cursor across archive
-  // rows that declare a peek image. Mouse-only and skipped entirely under
-  // reduced motion; touch and keyboard users keep the plain rows.
   import { finePointer, reducedMotion } from '../scripts/media';
 
   if (finePointer.matches && !reducedMotion.matches) {
@@ -133,6 +110,7 @@ const peeksInUse = [...new Set(items.flatMap((item) => (item.peek ? [item.peek] 
 
       root.querySelectorAll<HTMLElement>('tr[data-peek]').forEach((row) => {
         row.addEventListener('pointerenter', (event) => {
+          if (event.pointerType !== 'mouse' || reducedMotion.matches) return;
           images.forEach((image) => {
             image.classList.toggle('is-active', image.dataset.peekImage === row.dataset.peek);
           });
@@ -151,13 +129,16 @@ const peeksInUse = [...new Set(items.flatMap((item) => (item.peek ? [item.peek] 
           if (!frame) frame = window.requestAnimationFrame(step);
         });
 
-        row.addEventListener('pointermove', aim);
+        row.addEventListener('pointermove', (event) => {
+          if (visible && event.pointerType === 'mouse') aim(event);
+        });
 
         row.addEventListener('pointerleave', () => {
           visible = false;
           peek.classList.remove('is-visible');
         });
       });
+      root.classList.add('has-hover-preview');
     });
   }
 </script>
@@ -208,24 +189,17 @@ const peeksInUse = [...new Set(items.flatMap((item) => (item.peek ? [item.peek] 
     align-items: baseline;
   }
 
-  /* Touch screens don't get the cursor polaroid, so each row carries a small
-     inline print instead — hidden wherever hover exists. */
   .archive-title :global(.archive-thumb) {
-    display: none;
+    display: block;
     width: 2.4rem;
     height: 1.8rem;
+    flex: none;
     align-self: center;
     margin-right: var(--space-2);
     border: 1px solid var(--hairline);
     border-radius: var(--radius-xs);
     object-fit: cover;
     transform: rotate(-2deg);
-  }
-
-  @media (hover: none) {
-    .archive-title :global(.archive-thumb) {
-      display: block;
-    }
   }
 
   .compact th,
@@ -261,8 +235,12 @@ const peeksInUse = [...new Set(items.flatMap((item) => (item.peek ? [item.peek] 
     pointer-events: none;
   }
 
-  @media (hover: hover) and (pointer: fine) {
-    .archive-peek {
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .has-hover-preview .archive-title :global(.archive-thumb) {
+      display: none;
+    }
+
+    .has-hover-preview .archive-peek {
       display: block;
     }
   }

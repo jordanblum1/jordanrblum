@@ -1,6 +1,8 @@
 # Website working instructions
 
-For controls in an existing family, reuse the shared component that owns hit targets and interaction states. Verify the new control alongside its neighbors on desktop and compact screens.
+For additions to an existing UI pattern, reuse the shared component and supply its required content and assets. Verify the new item alongside its neighbors on desktop and compact screens, including its relevant hover, focus and touch states.
+
+For project archive edits, follow the [project preview contract](README.md#project-archive-previews).
 
 For portfolio footer edits, use the [footer verification map](README.md#portfolio-footer-verification). The resting footer and the return from spray mode are distinct QA states. For toolbar or paint input changes, follow the [spray-wall interaction contract](docs/spray-wall.md#interaction-contract).
 
