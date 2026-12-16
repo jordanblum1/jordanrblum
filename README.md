@@ -29,6 +29,12 @@ Each public archive entry in `src/data/site.ts` links to the project and names a
 
 Run `pnpm lint:archive` after changing an entry. The same rule runs with `pnpm test:unit` in CI. Run `pnpm exec playwright test tests/e2e/work.spec.ts tests/e2e/nojs.spec.ts` to verify every row on hover and touch, plus the static fallback with reduced motion or JavaScript disabled.
 
+## Portfolio Easter eggs
+
+On portfolio pages, open the film frame at the bottom of the mural to switch Film grain (`grain`) or Develop print (`develop`). Close the print with ×, the backdrop or Escape. Tap or click the portrait five times to play, catch the face for a fact and use × or Escape to reset. Tap Jordy’s sticker in chat or send `play a game` for the local quiz. Neither path sends quiz answers to the assistant. Double-tap or double-click the 404 stage to toss the numbers when 3D is available.
+
+See `tests/e2e/eggs.spec.ts` and `tests/e2e/more-eggs.spec.ts` for shortcut, touch and dismissal checks. App documentation stays independent of these scripts.
+
 ## Portfolio footer verification
 
 | Journey | Implementation | Visible success |

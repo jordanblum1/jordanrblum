@@ -388,6 +388,7 @@ export function toggleChat(trigger: HTMLElement | null = null): void {
 
 function initChatWidget(): void {
   const panel = document.querySelector<HTMLElement>('[data-chat-panel]');
+  const quizButton = document.querySelector<HTMLButtonElement>('[data-chat-quiz]');
   const closeButton = document.querySelector<HTMLButtonElement>('[data-chat-close]');
   const scroller = document.querySelector<HTMLElement>('[data-chat-scroll]');
   const intro = document.querySelector<HTMLElement>('[data-chat-intro]');
@@ -825,6 +826,7 @@ function initChatWidget(): void {
 
   function updateComposerAvailability(): void {
     const full = !hasRoomForTurn(state!.messages, MAX_MESSAGES);
+    if (quizButton) quizButton.disabled = isStreaming();
     input!.disabled = full;
     syncSendAvailability();
     notice!.hidden = !full;
@@ -883,12 +885,19 @@ function initChatWidget(): void {
     log!.appendChild(wrap);
   }
 
+  function startQuiz(): void {
+    intro!.hidden = true;
+    clearFollowUps();
+    quizSay('Okay, a quick one: guess which project Jordan built. Three rounds.');
+    askQuizRound(buildQuiz());
+    scrollToLatest(true);
+  }
+
+  quizButton?.addEventListener('click', startQuiz);
+
   async function sendMessage(raw: string): Promise<void> {
     const content = truncateMessage(raw.trim(), MAX_MESSAGE_CHARS);
     if (!content || isStreaming() || !hasRoomForTurn(state!.messages, MAX_MESSAGES)) return;
-
-    intro!.hidden = true;
-    clearFollowUps();
 
     if (isQuizRequest(content)) {
       makeBubble('user').textContent = content;
@@ -896,18 +905,19 @@ function initChatWidget(): void {
       autosizeInput();
       syncCharCount();
       syncSendAvailability();
-      quizSay('Okay, a quick one: guess which project Jordan built. Three rounds.');
-      askQuizRound(buildQuiz());
-      scrollToLatest(true);
+      startQuiz();
       return;
     }
 
+    intro!.hidden = true;
+    clearFollowUps();
     state = { ...state!, messages: appendMessage(state!.messages, { role: 'user', content }, MAX_MESSAGES) };
     persist();
     const userBubble = renderMessageBubble('user', content);
     input!.value = '';
     autosizeInput();
     syncCharCount();
+    if (quizButton) quizButton.disabled = true;
     input!.disabled = true;
     sendButton!.disabled = true;
 

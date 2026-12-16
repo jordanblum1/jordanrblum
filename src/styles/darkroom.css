@@ -6,17 +6,25 @@
   --develop: 2.8s;
   position: fixed;
   inset: 0;
-  z-index: 70;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  overscroll-behavior: contain;
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
   display: grid;
   align-content: start;
   justify-items: center;
   padding: var(--line-y) var(--space-4) var(--space-8);
   overflow-y: auto;
-  transition: opacity var(--duration-default) var(--ease);
 }
 
-.darkroom.is-leaving {
-  opacity: 0;
+.darkroom::backdrop {
+  background: transparent;
 }
 
 /* Safelight, then the lights come back on as a soft dim. */
@@ -119,12 +127,39 @@
 }
 
 .darkroom-print figcaption {
-  margin-top: var(--space-3);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: var(--space-1);
   font-family: var(--font-mono);
   font-size: 0.75rem;
   font-weight: 500;
   letter-spacing: 0.01em;
   color: var(--ink-muted);
+}
+
+.darkroom-print button, .whack-close {
+  width: 44px;
+  height: 44px;
+  font: 1.5rem var(--font-body);
+  color: var(--ink);
+  background: var(--paper);
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.whack-close {
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-3);
+  z-index: 4;
+  background: var(--paper-raised);
+  box-shadow: var(--shadow-small);
+}
+
+@media (max-width: 26rem), (max-height: 30rem) {
+  .darkroom-print { padding: var(--space-3); }
+  .darkroom-image { padding: var(--space-4); }
 }
 
 @keyframes darkroom-safelight {

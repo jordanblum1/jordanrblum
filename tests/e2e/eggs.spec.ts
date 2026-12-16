@@ -92,3 +92,34 @@ test('with HTML-in-Canvas, the print develops on a WebGL canvas that still holds
   }, { timeout: 6000 }).toBeGreaterThan(20);
   await browser.close();
 });
+
+for (const [width, height] of [[320, 568], [540, 720], [768, 1024], [1180, 820]]) {
+  test.describe('film extras at ' + width, () => {
+    test.use({ hasTouch: true, isMobile: true, viewport: { width, height }, reducedMotion: 'reduce' });
+    test('the footer toggles grain and develops a dismissible print without a keyboard', async ({ page }) => {
+      const errors: string[] = [];
+      page.on('pageerror', error => errors.push(error.message));
+      await page.goto('/');
+      const film = page.getByRole('button', { name: 'Film extras' });
+      await film.tap();
+      const grain = page.getByRole('switch', { name: 'Film grain' });
+      await grain.tap();
+      await expect(grain).toBeChecked();
+      await expect(page.locator('html')).toHaveAttribute('data-grain', 'on');
+      await grain.tap();
+      await expect(grain).not.toBeChecked();
+      await page.getByRole('button', { name: 'Develop print' }).tap();
+      const print = page.getByRole('dialog', { name: 'Darkroom print' });
+      await expect(print).toContainText('Jordan');
+      expect(await print.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+      await page.getByRole('button', { name: 'Close print' }).tap();
+      await expect(print).toHaveCount(0);
+      await expect(film).toBeFocused();
+      await page.getByRole('button', { name: 'Spray paint on the wall' }).tap();
+      await page.getByRole('button', { name: 'Stop spraying' }).tap();
+      await film.tap();
+      await expect(grain).toBeVisible();
+      expect(errors).toEqual([]);
+    });
+  });
+}
