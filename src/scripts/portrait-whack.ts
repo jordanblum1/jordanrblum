@@ -65,7 +65,17 @@ export function armWhack(panel: HTMLElement): void {
     lastDodge = performance.now();
   };
 
-  const hint = note(panel, 'whack-hint', 'Okay, catch me. Esc to stop.');
+  const hint = note(panel, 'whack-hint', 'Okay, catch me.');
+  const close = document.createElement('button');
+  close.type = 'button';
+  close.className = 'whack-close';
+  close.setAttribute('aria-label', 'Close portrait game');
+  close.textContent = '×';
+  close.onclick = (event) => {
+    event.stopPropagation();
+    reset?.();
+  };
+  panel.append(close);
 
   const onMove = (event: PointerEvent) => {
     if (event.pointerType === 'touch' || performance.now() - lastDodge < 220) return;
@@ -99,6 +109,7 @@ export function armWhack(panel: HTMLElement): void {
   reset = () => {
     if (armed) disarm();
     reset = null;
+    close.remove();
     stopPlate?.();
     panel.querySelector('.whack-fact')?.remove();
     removeEventListener('keydown', onKey);

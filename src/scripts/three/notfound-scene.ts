@@ -192,8 +192,15 @@ export function initNotFoundToy(stage: HTMLElement): void {
   canvas.style.cursor = 'grab';
   canvas.style.touchAction = 'pan-y';
 
-  // double-tap the stage: toss everything up
-  canvas.addEventListener('dblclick', () => {
+  // Touch browsers don't consistently synthesize dblclick for two taps.
+  let lastTap: Pick<MouseEvent, 'timeStamp' | 'clientX' | 'clientY'> | undefined;
+  canvas.addEventListener('click', (event) => {
+    const previous = lastTap;
+    const { timeStamp, clientX, clientY } = event;
+    lastTap = { timeStamp, clientX, clientY };
+    if (!previous || timeStamp - previous.timeStamp > 450) return;
+    if (Math.hypot(clientX - previous.clientX, clientY - previous.clientY) > 32) return;
+    lastTap = undefined;
     for (const [index, body] of bodies.entries()) {
       body.velocity.y += 7 + index;
       body.velocity.x += (index - 1) * 2.2;

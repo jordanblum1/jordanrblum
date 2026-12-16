@@ -42,6 +42,29 @@ test.describe('on a touch phone', () => {
     await page.goto('/');
     const fact = await whack(page, (x, y) => page.touchscreen.tap(x, y));
     await expect(fact).toBeVisible();
+    await page.getByRole('button', { name: 'Close portrait game' }).tap();
+    await expect(fact).toHaveCount(0);
+  });
+
+  test('Jordy’s sticker starts a local quiz without sending or discarding a draft', async ({ page }) => {
+    const requests: string[] = [];
+    await page.route('**/api/chat', route => {
+      requests.push(route.request().url());
+      return route.abort();
+    });
+    await page.goto('/');
+    await page.locator('nav[aria-label="Primary"] button[data-nav-chat]').tap();
+    const draft = page.locator('[data-chat-input]');
+    await draft.fill('grain develop');
+    await page.getByRole('button', { name: 'Play the project quiz' }).tap();
+    for (let round = 1; round <= 3; round++) {
+      await expect(page.locator('[data-chat-log]')).toContainText(round + ' of 3.');
+      await page.locator('.chat-followups button').first().tap();
+    }
+    await expect(page.locator('[data-chat-log]')).toContainText(/You got [0-3] of 3/);
+    await expect(draft).toHaveValue('grain develop');
+    expect(requests).toEqual([]);
+    await page.getByRole('button', { name: 'Close chat' }).tap();
   });
 });
 

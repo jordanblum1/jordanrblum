@@ -1,18 +1,36 @@
 // src/scripts/eggs.ts
 import { createKeywordDetector } from './keyword';
 
-// A quiet film-grain nod that leaves the light-only palette intact.
-const feed = createKeywordDetector('grain', () => {
+const film = document.querySelector<HTMLButtonElement>('.film-mark');
+const tools = document.querySelector<HTMLElement>('#film-tools');
+const grain = tools?.querySelector<HTMLButtonElement>('[role="switch"]');
+
+function toggleGrain() {
   const root = document.documentElement;
   if (root.dataset.grain === 'on') delete root.dataset.grain;
   else root.dataset.grain = 'on';
-});
-// A darkroom print of the page's own words; the module loads only on demand.
-const develop = createKeywordDetector('develop', () => {
+  grain?.setAttribute('aria-checked', String(root.dataset.grain === 'on'));
+}
+
+function developPrint() {
+  tools?.hidePopover();
   void import('./darkroom').then((m) => m.toggleDarkroom());
-});
+}
+
+if (film && tools) {
+  film.hidden = false;
+  grain?.addEventListener('click', toggleGrain);
+  tools.querySelector('[data-develop]')?.addEventListener('click', () => {
+    film.focus({ preventScroll: true });
+    developPrint();
+  });
+}
+
+const feed = createKeywordDetector('grain', toggleGrain);
+const develop = createKeywordDetector('develop', developPrint);
 addEventListener('keydown', (e) => {
-  if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+  if (e.defaultPrevented || e.repeat || e.isComposing || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.target instanceof HTMLElement && (e.target.isContentEditable || e.target.closest('input, textarea, select, [data-chat-panel]'))) return;
   feed(e.key);
   develop(e.key);
 });
@@ -21,6 +39,7 @@ addEventListener('keydown', (e) => {
 const portrait = document.querySelector<HTMLElement>('[data-portrait-panel]');
 let hits: number[] = [];
 portrait?.addEventListener('click', (e) => {
+  if (portrait.classList.contains('is-whack') || portrait.querySelector('.whack-fact')) return;
   hits = [...hits, e.timeStamp].filter((t) => e.timeStamp - t < 1500);
   if (hits.length < 5) return;
   hits = [];

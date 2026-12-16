@@ -12,36 +12,38 @@ let shut: (() => void) | null = null;
 
 export function toggleDarkroom(): void {
   if (shut) return shut();
-  const opener = document.activeElement as HTMLElement | null;
-  const room = document.createElement('div');
+  const room = document.createElement('dialog');
+  room.setAttribute('aria-label', 'Darkroom print');
   room.className = 'darkroom';
-  room.innerHTML = `<figure class="darkroom-print" role="dialog" aria-label="Darkroom print" tabindex="-1">
+  room.innerHTML = `<figure class="darkroom-print" tabindex="-1">
     <span class="darkroom-pin" aria-hidden="true"></span>
     <div class="darkroom-image"><h2></h2><p></p></div>
-    <figcaption>Developed just now · Esc to put it away</figcaption>
+    <figcaption>Developed just now<button type="button" aria-label="Close print">×</button></figcaption>
   </figure>`;
   const print = room.querySelector<HTMLElement>('.darkroom-print')!;
   const image = room.querySelector<HTMLElement>('.darkroom-image')!;
   image.querySelector('h2')!.textContent = document.querySelector('main h1')?.textContent?.trim() ?? document.title;
   image.querySelector('p')!.textContent = document.querySelector('main p')?.textContent?.trim() ?? '';
   document.body.append(room);
+  room.showModal();
+  room.querySelector('button')!.onclick = () => shut?.();
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const stopPlate = !reduced && htmlInCanvas() ? developOnCanvas(image) : undefined;
   print.focus({ preventScroll: true });
 
-  const onKey = (e: KeyboardEvent) => e.key === 'Escape' && shut?.();
+  room.oncancel = (event) => {
+    event.preventDefault();
+    shut?.();
+  };
   let downOutside = false;
   room.onpointerdown = (e) => { downOutside = e.target === room; };
   room.onclick = (e) => { if (downOutside && e.target === room) shut?.(); };
-  addEventListener('keydown', onKey);
 
   shut = () => {
     shut = null;
-    removeEventListener('keydown', onKey);
+    room.close();
     stopPlate?.();
-    room.classList.add('is-leaving');
-    setTimeout(() => room.remove(), 220);
-    opener?.focus({ preventScroll: true });
+    room.remove();
   };
 }
 
