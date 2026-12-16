@@ -1,3 +1,4 @@
+import { pullButton } from './pull-button';
 import { MarkdownStream, renderMarkdownInto } from './chat-markdown';
 import { projectArchive, social } from '../data/site';
 import jordySticker from '../assets/identity/jordy-sticker.webp';
@@ -893,7 +894,13 @@ function initChatWidget(): void {
     scrollToLatest(true);
   }
 
-  quizButton?.addEventListener('click', startQuiz);
+  if (quizButton) {
+    pullButton(quizButton, startQuiz, (x, y) => {
+      quizButton.style.setProperty('--peel-x', Math.max(-18, Math.min(28, x)) + 'px');
+      quizButton.style.setProperty('--peel-y', Math.max(-28, Math.min(12, y)) + 'px');
+      return Math.hypot(x, y) > 24;
+    });
+  }
 
   async function sendMessage(raw: string): Promise<void> {
     const content = truncateMessage(raw.trim(), MAX_MESSAGE_CHARS);

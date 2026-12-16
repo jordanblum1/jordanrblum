@@ -1,3 +1,4 @@
+import { pullButton } from './pull-button';
 // Spray-paint easter egg for the footer graffiti wall. Tapping the leaning
 // spray can arms paint mode: the cursor becomes a can, pointer-down sprays
 // aerosol dot-scatter onto a persistent canvas over the mural, paint
@@ -559,7 +560,11 @@ if (root && stage) {
     armButton.focus();
   };
 
-  armButton.addEventListener('click', () => (armed ? disarm() : arm()));
+  pullButton(armButton, () => armed ? disarm() : arm(), (x, y) => {
+    armButton.style.setProperty('--can-drag-x', Math.max(-24, Math.min(24, x)) + 'px');
+    armButton.style.setProperty('--can-drag-y', Math.max(-32, Math.min(12, y)) + 'px');
+    return Math.hypot(x, y) > 28;
+  }, () => !armed);
 
   document.addEventListener('keydown', (event) => {
     if (armed && event.key === 'Escape') disarm();

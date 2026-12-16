@@ -412,6 +412,7 @@ const [initialCan] = cans;
 
   /* --- Arm affordance: a little can leaning in the corner ---------------- */
   .spray-arm {
+    touch-action: none;
     position: absolute;
     right: clamp(var(--space-3), 2vw, var(--space-8));
     bottom: calc(var(--space-16) + var(--space-4));
@@ -430,7 +431,8 @@ const [initialCan] = cans;
   .spray-arm :global(img) {
     width: 3rem;
     height: auto;
-    transform: rotate(8deg);
+    -webkit-user-drag: none;
+    transform: translate(var(--can-drag-x, 0), var(--can-drag-y, 0)) rotate(8deg);
     filter: drop-shadow(0 3px 6px rgb(43 37 33 / 0.3));
     transition: transform var(--duration-default) var(--ease-bounce);
   }
