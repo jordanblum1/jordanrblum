@@ -1,28 +1,28 @@
+import { pullButton } from './pull-button';
 // src/scripts/eggs.ts
 import { createKeywordDetector } from './keyword';
 
 const film = document.querySelector<HTMLButtonElement>('.film-mark');
-const tools = document.querySelector<HTMLElement>('#film-tools');
-const grain = tools?.querySelector<HTMLButtonElement>('[role="switch"]');
+const filmTools = document.querySelector<HTMLElement>('.film-tools');
+const printStrip = filmTools?.querySelector<HTMLButtonElement>('[data-develop]');
 
 function toggleGrain() {
   const root = document.documentElement;
   if (root.dataset.grain === 'on') delete root.dataset.grain;
   else root.dataset.grain = 'on';
-  grain?.setAttribute('aria-checked', String(root.dataset.grain === 'on'));
+  film?.setAttribute('aria-pressed', String(root.dataset.grain === 'on'));
 }
 
 function developPrint() {
-  tools?.hidePopover();
   void import('./darkroom').then((m) => m.toggleDarkroom());
 }
 
-if (film && tools) {
-  film.hidden = false;
-  grain?.addEventListener('click', toggleGrain);
-  tools.querySelector('[data-develop]')?.addEventListener('click', () => {
-    film.focus({ preventScroll: true });
-    developPrint();
+if (film && filmTools && printStrip) {
+  filmTools.hidden = false;
+  film.addEventListener('click', toggleGrain);
+  pullButton(printStrip, developPrint, (_, y) => {
+    printStrip.style.setProperty('--print-pull', Math.max(0, Math.min(-y, 22)) + 'px');
+    return y < -18;
   });
 }
 
@@ -35,13 +35,13 @@ addEventListener('keydown', (e) => {
   develop(e.key);
 });
 
-// Five fast hits on the hero portrait arm a game of whack-a-Jordan.
+// A deliberate double activation arms a game of whack-a-Jordan.
 const portrait = document.querySelector<HTMLElement>('[data-portrait-panel]');
 let hits: number[] = [];
 portrait?.addEventListener('click', (e) => {
   if (portrait.classList.contains('is-whack') || portrait.querySelector('.whack-fact')) return;
-  hits = [...hits, e.timeStamp].filter((t) => e.timeStamp - t < 1500);
-  if (hits.length < 5) return;
+  hits = [...hits, e.timeStamp].filter((t) => e.timeStamp - t < 650);
+  if (hits.length < 2) return;
   hits = [];
   void import('./portrait-whack').then((m) => m.armWhack(portrait));
 });

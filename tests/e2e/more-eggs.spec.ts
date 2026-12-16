@@ -6,11 +6,11 @@ const faceCenter = async (page: Page) => {
   return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
 };
 
-/** Five fast hits arm it; then keep going for the face until it's caught. */
+/** Two fast hits arm it; then keep going for the face until it's caught. */
 async function whack(page: Page, hit: (x: number, y: number) => Promise<void>) {
   await portrait(page).scrollIntoViewIfNeeded();
   const start = await faceCenter(page);
-  for (let i = 0; i < 5; i++) await hit(start.x, start.y);
+  for (let i = 0; i < 2; i++) await hit(start.x, start.y);
   await expect(portrait(page).getByText(/catch me/i)).toBeVisible();
 
   const fact = portrait(page).getByRole('status').filter({ hasText: /fun fact/i });
@@ -24,7 +24,7 @@ async function whack(page: Page, hit: (x: number, y: number) => Promise<void>) {
   return fact;
 }
 
-test('five fast clicks arm the portrait; catching it shows a real-text fun fact and Escape resets', async ({ page }) => {
+test('a double click arms the portrait; catching it shows a real-text fun fact and Escape resets', async ({ page }) => {
   await page.goto('/');
   const fact = await whack(page, (x, y) => page.mouse.click(x, y));
   await expect(fact).toBeVisible();
@@ -65,6 +65,18 @@ test.describe('on a touch phone', () => {
     await expect(draft).toHaveValue('grain develop');
     expect(requests).toEqual([]);
     await page.getByRole('button', { name: 'Close chat' }).tap();
+  });
+
+  test('peeling Jordy’s sticker starts the local quiz', async ({ page }) => {
+    await page.goto('/');
+    await page.locator('nav[aria-label="Primary"] button[data-nav-chat]').tap();
+    const sticker = page.getByRole('button', { name: 'Play the project quiz' });
+    const box = (await sticker.boundingBox())!;
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: box.x + box.width / 2, y: box.y + box.height / 2 }] });
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: box.x + box.width / 2 + 30, y: box.y + box.height / 2 - 30 }] });
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await expect(page.locator('[data-chat-log]')).toContainText('1 of 3.');
   });
 });
 

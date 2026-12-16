@@ -31,7 +31,7 @@ Run `pnpm lint:archive` after changing an entry. The same rule runs with `pnpm t
 
 ## Portfolio Easter eggs
 
-On portfolio pages, open the film frame at the bottom of the mural to switch Film grain (`grain`) or Develop print (`develop`). Close the print with ×, the backdrop or Escape. Tap or click the portrait five times to play, catch the face for a fact and use × or Escape to reset. Tap Jordy’s sticker in chat or send `play a game` for the local quiz. Neither path sends quiz answers to the assistant. Double-tap or double-click the 404 stage to toss the numbers when 3D is available.
+On portfolio pages, tap the film frame at the bottom of the mural to switch Film grain (`grain`), or pull the small print strip upward to Develop print (`develop`). Close the print with ×, the backdrop or Escape. Double-tap or double-click the portrait to play, catch the face for a fact and use × or Escape to reset. Peel Jordy’s sticker in chat, tap it, or send `play a game` for the local quiz. Drag the spray can from its rack or tap it to paint. Neither quiz path sends answers to the assistant. Drag or double-tap the 404 numbers to toss them when 3D is available.
 
 See `tests/e2e/eggs.spec.ts` and `tests/e2e/more-eggs.spec.ts` for shortcut, touch and dismissal checks. App documentation stays independent of these scripts.
 
